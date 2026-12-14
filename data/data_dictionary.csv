@@ -1,0 +1,16 @@
+column,dtype,description
+record_id,int64,Unique row identifier
+year,int64,Observation year
+country,object,Country
+sector,object,Economic sector
+population_million,float64,Population in millions
+gdp_per_capita_usd,float64,GDP per capita in USD
+energy_consumption_gwh,float64,Energy consumption in GWh
+energy_per_capita_kwh,float64,Energy use per capita in kWh
+renewable_energy_share_pct,float64,Renewable energy share (%)
+fossil_fuel_share_pct,float64,Fossil fuel share (%)
+energy_efficiency_index,float64,Energy efficiency index (0–100)
+urbanization_pct,float64,Urbanization rate (%)
+average_temperature_c,float64,Average annual temperature (°C)
+weather_index,float64,Synthetic weather index (0–100)
+carbon_emissions_mtco2e,float64,Carbon emissions in million tonnes CO2e
