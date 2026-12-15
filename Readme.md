@@ -43,6 +43,7 @@ carbon-emissions-sql-analysis/
 │   └── data_dictionary.csv
 ├── sql/
 │   ├── 01_create_staging.sql
+│   ├── 02_check_import.sql
 │   ├── 03_data_quality_checks.sql
 │   ├── 04_create_schema.sql
 │   ├── 05_load_clean_data.sql
@@ -157,6 +158,14 @@ To run a query: select it in the editor, right-click, and choose **Run Selected 
 
 The raw CSV is loaded into a staging table, `stg_emissions`, with no changes. Cleaning and restructuring happen afterwards in SQL.
 
+**Check:** `sql/02_check_import.sql`
+
+| Check | Result |
+|---|---|
+| Rows imported | 12,000 |
+
+![Row count](images/01_row_count.png)
+![First rows](images/02_first_rows.png)
 
 ---
 
@@ -209,9 +218,9 @@ Scripts: `sql/04_create_schema.sql` and `sql/05_load_clean_data.sql`
 
 | Table | Rows |
 |---|---|
-| countries | _TODO (expect 20)_ |
-| sectors | _TODO (expect 6)_ |
-| emission_records | _TODO (expect 12,000)_ |
+| countries | 20 |
+| sectors | 6 |
+| emission_records | 12,000 |
 
 ![ERD](images/erd.png)
 
@@ -223,12 +232,86 @@ Each question below has its query in the matching `.sql` file, a screenshot of t
 
 ### Basic (`sql/06_basic_queries.sql`)
 
-_TODO: add each question, the key finding and a screenshot as you complete it._
+**1. How big is the loaded data?**
 
-1. Which 5 countries have the highest total emissions?
-   - **Finding:** _TODO_
-2. Which sector emits the most?
-   - **Finding:** _TODO_
+| Records | Countries | Sectors | Years | Total CO₂ (Mt) |
+|---|---|---|---|---|
+| 12,000 | 20 | 6 | 2015 to 2024 | 16,484,308 |
+
+- **Finding:** the counts match the staging table, which confirms the load was complete.
+
+**2. Which 5 countries have the highest total emissions?**
+
+| Country | Total CO₂ (Mt) |
+|---|---|
+| United States | 962,137.2 |
+| Pakistan | 885,416.9 |
+| Spain | 869,033.5 |
+| Indonesia | 868,906.5 |
+| Japan | 866,068.4 |
+
+- **Finding:** the United States is first, but the gap is small: the leader is only about 11% above the fifth country.
+
+**3. Which sector emits the most, and what share of the total is it?**
+
+| Sector | Total CO₂ (Mt) | Share of total |
+|---|---|---|
+| Industrial | 3,887,583.8 | 23.6% |
+| Transportation | 3,878,072.7 | 23.5% |
+| Commercial | 2,762,135.4 | 16.8% |
+| Residential | 2,302,747.1 | 14.0% |
+| Agriculture | 1,906,910.0 | 11.6% |
+| Public Services | 1,746,859.1 | 10.6% |
+
+- **Finding:** Industrial and Transportation are almost tied and together account for about 47% of all emissions. Public Services is the smallest.
+- **SQL used:** `SUM(...) OVER ()` (a window function) to calculate each sector's share of the total.
+
+**4. How do total emissions change year by year?**
+
+| Year | Total CO₂ (Mt) |
+|---|---|
+| 2015 | 1,604,868.0 |
+| 2016 | 1,707,485.3 |
+| 2017 | 1,675,890.3 |
+| 2018 | 1,613,222.1 |
+| 2019 | 1,715,763.1 |
+| 2020 | 1,593,434.7 |
+| 2021 | 1,678,191.1 |
+| 2022 | 1,613,650.8 |
+| 2023 | 1,649,393.0 |
+| 2024 | 1,632,409.8 |
+
+- **Finding:** yearly totals stay between about 1.59 and 1.72 million Mt with no clear trend (+1.7% from 2015 to 2024). 2019 is the highest year and 2020 the lowest. Because the data is synthetic, these swings should not be read as a real-world effect.
+
+**5. Which 10 countries have the highest average energy consumption per record?**
+
+| Country | Avg energy (GWh) |
+|---|---|
+| South Africa | 1,442.6 |
+| Pakistan | 1,386.1 |
+| Italy | 1,376.8 |
+| United States | 1,364.2 |
+| China | 1,356.0 |
+| Germany | 1,355.9 |
+| Indonesia | 1,354.7 |
+| Australia | 1,352.8 |
+| Japan | 1,331.3 |
+| United Kingdom | 1,328.9 |
+
+- **Finding:** South Africa has the highest average energy consumption but is not in the emissions top 5. All 10 countries are within about 8% of each other, only slightly above the overall average of about 1,321 GWh.
+
+**6. How many records does each sector have, and what is its average emission per record?**
+
+| Sector | Records | Avg CO₂ per record (Mt) |
+|---|---|---|
+| Industrial | 1,920 | 2,024.8 |
+| Transportation | 2,063 | 1,879.8 |
+| Commercial | 2,013 | 1,372.1 |
+| Residential | 1,998 | 1,152.5 |
+| Agriculture | 1,967 | 969.5 |
+| Public Services | 2,039 | 856.7 |
+
+- **Finding:** per record, Industrial emits the most and Public Services the least. Transportation has 143 more records than Industrial, which is why their totals in question 3 are almost equal even though Industrial is about 8% higher per record.
 
 ### Intermediate (`sql/07_intermediate_queries.sql`)
 
